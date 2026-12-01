@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a2fb8">
+<title>Pulsador</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { height: 100%; overflow: hidden; touch-action: manipulation; }
+  body {
+    font-family: 'Lilita One', 'Arial Black', sans-serif; color: #fff; text-align: center;
+    background: radial-gradient(circle at 50% 50%, #3d86ff, #0a2fb8);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4vh 5vw;
+  }
+  #cab { font-size: 7vw; display: flex; justify-content: space-between; width: 100%; }
+  #nombre { color: var(--c); }
+  #estado { font-size: 6vw; min-height: 1.3em; opacity: .9; }
+  #boton {
+    width: min(78vw, 52vh); aspect-ratio: 1; border-radius: 50%; border: 0;
+    background: radial-gradient(circle at 40% 35%, #ff6a8e, #ff1f5a 55%, #b80c3a);
+    box-shadow: 0 2.4vh 0 #7d0627, 0 3vh 40px rgba(0,0,0,.4), inset 0 -10px 30px rgba(0,0,0,.25);
+    color: #fff; font-family: inherit; font-size: min(12vw, 8vh); text-shadow: 0 4px 0 rgba(0,0,0,.35);
+    transition: transform .05s, box-shadow .05s, filter .2s;
+  }
+  #boton:active, #boton.apretado { transform: translateY(1.8vh); box-shadow: 0 .6vh 0 #7d0627, 0 1vh 20px rgba(0,0,0,.4); }
+  #boton.apagado { filter: grayscale(.85) brightness(.75); }
+  #boton.listo { animation: late .6s infinite alternate; }
+  @keyframes late { to { filter: brightness(1.2); } }
+  #resp { display: none; flex-direction: column; gap: 2.2vh; width: 100%; }
+  body.respondiendo #resp { display: flex; }
+  body.respondiendo #boton { display: none; }
+  .op {
+    display: flex; align-items: center; gap: 4vw; background: #fff; color: #0d1530; border: 0; border-radius: 22px;
+    padding: 1.6vh 4vw 1.6vh 2vw; font-family: inherit; font-size: 6vw; text-align: left; text-transform: uppercase;
+    box-shadow: 0 6px 0 rgba(0,0,0,.2);
+  }
+  .op b { flex: none; width: 14vw; height: 14vw; border-radius: 50%; background: #ff1f5a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 8vw; }
+  .op:disabled { opacity: .3; }
+  #conexion { font-family: system-ui, sans-serif; font-size: 3.5vw; opacity: .7; }
+</style>
+</head>
+<body>
+  <div id="cab"><span id="nombre"></span><span id="pts">0</span></div>
+  <div id="estado">Conectando…</div>
+  <button id="boton" class="apagado">PULSAR</button>
+  <div id="resp">
+    <button class="op" data-i="0"><b>A</b><span></span></button>
+    <button class="op" data-i="1"><b>B</b><span></span></button>
+    <button class="op" data-i="2"><b>C</b><span></span></button>
+  </div>
+  <div id="conexion"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const P = location.pathname.includes('j2') ? 1 : 0;
+const $ = s => document.querySelector(s);
+document.documentElement.style.setProperty('--c', P === 0 ? '#19d3ff' : '#ffb020');
+$('#nombre').textContent = 'JUGADOR ' + (P + 1);
+
+const socket = io({ transports: ['websocket'] });   // websocket directo = menos demora
+socket.on('connect', () => { socket.emit('hola', 'j' + (P + 1)); $('#conexion').textContent = 'Conectado'; });
+socket.on('disconnect', () => { $('#conexion').textContent = 'Sin conexión… reintentando'; });
+
+let S = null, offset = 0;
+const vibrar = ms => navigator.vibrate && navigator.vibrate(ms);
+
+// pointerdown dispara apenas se toca la pantalla (no espera a soltar el dedo)
+$('#boton').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  socket.emit('buzz', P);
+  $('#boton').classList.add('apretado'); vibrar(30);
+  setTimeout(() => $('#boton').classList.remove('apretado'), 120);
+});
+document.querySelectorAll('.op').forEach(b => b.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (b.disabled) return;
+  socket.emit('responder', { p: P, op: +b.dataset.i }); vibrar(20);
+}));
+
+socket.on('estado', s => {
+  S = s; offset = s.ahora - Date.now();
+  $('#pts').textContent = s.puntos[P];
+  const miTurno = s.fase === 'respondiendo' && s.turno === P;
+  document.body.classList.toggle('respondiendo', miTurno);
+  if (s.evento === 'buzz' && miTurno) vibrar([60, 40, 60]);
+
+  if (s.pregunta) {
+    document.querySelectorAll('.op').forEach((b, i) => {
+      b.querySelector('span').textContent = s.pregunta.opciones[i];
+      b.disabled = s.descartadas.includes(i);
+    });
+  }
+  pintar();
+});
+
+function pintar() {
+  if (!S) return;
+  const s = S, ahora = Date.now() + offset, b = $('#boton');
+  let txt = '', habilitado = false;
+  const penalizado = ahora < s.penal[P];
+  switch (s.fase) {
+    case 'espera': txt = 'Esperando que empiece…'; break;
+    case 'lectura': txt = penalizado ? '¡Te adelantaste!' : 'Atento…'; break;
+    case 'abierto':
+      if (s.bloqueado[P]) txt = 'Fallaste, esperá';
+      else if (penalizado) txt = '¡Te adelantaste!';
+      else { txt = '¡YA!'; habilitado = true; }
+      break;
+    case 'respondiendo':
+      txt = s.turno === P ? `¡Elegí! ${Math.max(0, Math.ceil((s.finResp - ahora) / 1000))}` : 'Contesta el otro…'; break;
+    case 'revelado': {
+      const r = s.resultado;
+      txt = r.tipo === 'acierto' ? (r.jugador === P ? `¡Bien! +${r.pts}` : 'Acertó el otro') : r.tipo === 'tiempo' ? '¡Tiempo!' : 'Nadie acertó';
+      break;
+    }
+    case 'final': {
+      const [a, c] = s.puntos, yo = s.puntos[P], otro = s.puntos[1 - P];
+      txt = a === c ? '¡Empate!' : yo > otro ? '¡GANASTE!' : 'Perdiste'; break;
+    }
+  }
+  $('#estado').textContent = txt;
+  b.classList.toggle('apagado', !habilitado);
+  b.classList.toggle('listo', habilitado);
+}
+setInterval(pintar, 200);
+
+// evita que la pantalla se apague (si el navegador lo permite)
+if ('wakeLock' in navigator) {
+  const pedir = () => navigator.wakeLock.request('screen').catch(() => {});
+  pedir(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && pedir());
+}
+</script>
+</body>
+</html>

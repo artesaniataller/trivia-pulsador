@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trivia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #1f5cf0; --azul-osc: #0a2fb8; --rojo: #ff1f5a; --tinta: #0d1530;
+    --verde: #2fd36b; --j1: #19d3ff; --j2: #ffb020;
+    --fuente: 'Lilita One', 'Arial Black', Impact, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: var(--fuente); color: #fff;
+    background:
+      repeating-conic-gradient(from 0deg at 50% 55%, rgba(255,255,255,.045) 0 9deg, transparent 9deg 18deg),
+      radial-gradient(circle at 50% 55%, #3d86ff 0%, var(--azul) 40%, var(--azul-osc) 100%);
+    display: grid; grid-template-rows: auto 1fr auto; gap: 2.2vh; padding: 3vh 4vw 2.5vh;
+  }
+
+  /* ---------- pregunta ---------- */
+  #pregunta {
+    text-align: center; text-transform: uppercase; line-height: 1.05;
+    font-size: clamp(22px, 4.6vw, 64px); min-height: 2.1em;
+    display: flex; align-items: center; justify-content: center;
+    text-shadow: 0 4px 0 #000, 3px 0 0 #000, -3px 0 0 #000, 0 -3px 0 #000, 3px 4px 0 #000, -3px 4px 0 #000;
+  }
+  #pregunta .resalte { color: #ffd21f; }
+
+  /* ---------- cuerpo ---------- */
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; align-items: center; min-height: 0; }
+  .marco {
+    background: #fff; padding: 1.2vw; border-radius: 6px; transform: rotate(-1.5deg);
+    box-shadow: 0 12px 30px rgba(0,0,0,.35); aspect-ratio: 4/3; width: 100%; max-height: 62vh; margin: auto;
+  }
+  .marco .img {
+    width: 100%; height: 100%; background: #0b1a4a center/cover no-repeat;
+    display: flex; align-items: center; justify-content: center; font-size: 11vw;
+  }
+  .derecha { display: flex; flex-direction: column; gap: 2.4vh; }
+  .opcion {
+    display: flex; align-items: center; gap: 1.4vw; background: #fff; color: var(--tinta);
+    border-radius: 26px; padding: 1.1vh 1.4vw 1.1vh .9vw; min-height: 12vh;
+    box-shadow: 0 6px 0 rgba(0,0,0,.18); transition: transform .2s, background .3s, opacity .3s;
+  }
+  .letra {
+    flex: none; width: 10vh; height: 10vh; border-radius: 50%; background: var(--rojo);
+    border: 5px solid #fff; box-shadow: 0 0 0 3px var(--rojo);
+    display: flex; align-items: center; justify-content: center; font-size: 6vh; color: #fff;
+    text-shadow: 0 3px 0 rgba(0,0,0,.45);
+  }
+  .texto { font-size: clamp(16px, 3vw, 46px); text-transform: uppercase; line-height: 1; }
+  .opcion.descartada { opacity: .35; transform: scale(.97); }
+  .opcion.correcta { background: var(--verde); color: #fff; transform: scale(1.04); }
+  .opcion.correcta .letra { background: #13a84d; box-shadow: 0 0 0 3px #13a84d; }
+  .opcion.mal { background: #ff5b5b; color: #fff; }
+
+  .barra {
+    height: 6vh; background: #dfe3ea; border-radius: 99px; border: 5px solid #fff;
+    box-shadow: 0 4px 0 rgba(0,0,0,.15); overflow: hidden; position: relative;
+  }
+  .relleno { height: 100%; width: 0%; background: var(--verde); border-radius: 99px; }
+  .barra .seg {
+    position: absolute; right: 2.5%; top: 50%; transform: translateY(-50%);
+    color: var(--tinta); font-size: 3.6vh; opacity: .7;
+  }
+
+  /* ---------- marcador ---------- */
+  footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .jug {
+    display: inline-flex; align-items: center; gap: 1vw; padding: .8vh 1.6vw; border-radius: 99px;
+    background: rgba(0,0,0,.25); font-size: clamp(16px, 2.4vw, 34px); width: fit-content;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .jug .punto { width: 1.6vh; height: 1.6vh; border-radius: 50%; background: #777; }
+  .jug.on .punto { background: var(--verde); }
+  #jug1 { color: var(--j1); }
+  #jug2 { color: var(--j2); justify-self: end; }
+  .jug.turno { transform: scale(1.12); }
+  #jug1.turno { box-shadow: 0 0 0 4px var(--j1), 0 0 30px var(--j1); }
+  #jug2.turno { box-shadow: 0 0 0 4px var(--j2), 0 0 30px var(--j2); }
+  .jug.bloq { opacity: .45; }
+  .jug .pts { color: #fff; }
+  #contador { font-size: clamp(14px, 2vw, 28px); opacity: .85; }
+
+  /* ---------- carteles ---------- */
+  #cartel {
+    position: fixed; left: 27%; top: 52%; transform: translate(-50%, -50%) scale(.6); opacity: 0; max-width: 44vw;
+    padding: 2.5vh 4vw; border-radius: 24px; font-size: clamp(24px, 4.6vw, 72px); text-transform: uppercase;
+    background: var(--tinta); border: 6px solid #fff; text-align: center; pointer-events: none;
+    transition: transform .18s, opacity .18s; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  #cartel.ver { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #cartel small { display: block; font-size: .4em; opacity: .85; margin-top: .4em; }
+
+  .capa {
+    position: fixed; inset: 0; background: rgba(6, 20, 80, .92); display: none;
+    flex-direction: column; align-items: center; justify-content: center; gap: 3vh; text-align: center; padding: 4vw;
+  }
+  .capa.ver { display: flex; }
+  .capa h1 { font-size: clamp(40px, 7vw, 110px); text-shadow: 0 6px 0 #000; }
+  #lobby { gap: 2vh; }
+  .capa .urls { display: flex; gap: 4vw; }
+  .capa .url { background: #fff; color: var(--tinta); padding: 2vh 2vw; border-radius: 20px; font-size: clamp(14px, 2vw, 28px); }
+  .capa .url b { display: block; font-size: 1.4em; margin-bottom: .3em; }
+  .capa .url { display: flex; flex-direction: column; align-items: center; gap: 1vh; }
+  .capa .url .qr { width: min(26vh, 22vw); height: min(26vh, 22vw); }
+  .capa .url span { font-family: system-ui, sans-serif; font-size: .8em; }
+  .capa .url .ok { display: none; font-style: normal; color: #13a84d; }
+  .capa .url.on { outline: 6px solid var(--verde); }
+  .capa .url.on .ok { display: block; }
+  #url1 b { color: #0aa6d6; } #url2 b { color: #e08a00; }
+  .capa .tip { opacity: .8; font-family: system-ui, sans-serif; font-size: clamp(12px, 1.4vw, 18px); }
+  .btn {
+    font-family: var(--fuente); font-size: clamp(18px, 2.4vw, 34px); border: 0; border-radius: 99px;
+    padding: 1.4vh 3vw; background: var(--rojo); color: #fff; cursor: pointer; box-shadow: 0 6px 0 #a50f37;
+  }
+  .btn.sec { background: #fff; color: var(--tinta); box-shadow: 0 6px 0 #9aa; font-size: clamp(12px, 1.4vw, 18px); }
+  #cargar { display: none; width: min(900px, 90vw); flex-direction: column; gap: 1.5vh; }
+  #cargar.ver { display: flex; }
+  #cargar textarea { height: 30vh; border-radius: 12px; padding: 1em; font-family: monospace; font-size: 14px; }
+  #msgCarga { font-family: system-ui, sans-serif; }
+  #error { color: #ffd21f; font-family: system-ui, sans-serif; }
+</style>
+</head>
+<body>
+  <div id="pregunta"></div>
+
+  <main>
+    <div class="marco"><div class="img" id="img"></div></div>
+    <div class="derecha">
+      <div class="opcion" data-i="0"><div class="letra">A</div><div class="texto"></div></div>
+      <div class="opcion" data-i="1"><div class="letra">B</div><div class="texto"></div></div>
+      <div class="opcion" data-i="2"><div class="letra">C</div><div class="texto"></div></div>
+      <div class="barra"><div class="relleno" id="relleno"></div><div class="seg" id="seg"></div></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="jug" id="jug1"><span class="punto"></span>JUGADOR 1 <span class="pts">0</span></div>
+    <div id="contador"></div>
+    <div class="jug" id="jug2"><span class="punto"></span>JUGADOR 2 <span class="pts">0</span></div>
+  </footer>
+
+  <div id="cartel"></div>
+
+  <div class="capa" id="lobby">
+    <h1>TRIVIA</h1>
+    <div class="urls">
+      <div class="url" id="url1"><b>JUGADOR 1</b><img class="qr" src="/qr/j1.svg" alt="QR jugador 1"><span></span><i class="ok">✔ CONECTADO</i></div>
+      <div class="url" id="url2"><b>JUGADOR 2</b><img class="qr" src="/qr/j2.svg" alt="QR jugador 2"><span></span><i class="ok">✔ CONECTADO</i></div>
+    </div>
+    <div id="error"></div>
+    <button class="btn" id="empezar">EMPEZAR (ESPACIO)</button>
+    <button class="btn sec" id="abrirCarga">Cargar preguntas (pegar JSON)</button>
+    <div id="cargar">
+      <textarea id="json" placeholder='[ { "pregunta": "...", "opciones": ["...","...","..."], "correcta": 0, "imagen": "", "emoji": "🎸" } ]'></textarea>
+      <button class="btn" id="guardar">GUARDAR PREGUNTAS</button>
+      <div id="msgCarga"></div>
+    </div>
+    <div class="tip">Teclado: ESPACIO empezar/siguiente · Q pulsa J1 · P pulsa J2 · 1/2/3 responde · R reinicia · MIDI: ver README</div>
+  </div>
+
+  <div class="capa" id="final">
+    <h1 id="ganador"></h1>
+    <div class="tip" id="marcadorFinal" style="font-size:clamp(20px,3vw,44px);font-family:var(--fuente);opacity:1"></div>
+    <button class="btn" id="otra">OTRA PARTIDA (R)</button>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+socket.emit('hola', 'pantalla');
+const $ = s => document.querySelector(s);
+const opciones = [...document.querySelectorAll('.opcion')];
+let S = null, offset = 0;
+
+// ---------- sonido (Web Audio, sin archivos) ----------
+let actx;
+function tono(f, dur = .15, tipo = 'square', vol = .15, cuando = 0) {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + cuando;
+  o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+}
+const sonidos = {
+  abierto: () => tono(880, .12, 'sine', .2),
+  buzz: () => { tono(660, .1); tono(990, .25, 'square', .15, .1); },
+  acierto: () => [523, 659, 784, 1046].forEach((f, i) => tono(f, .18, 'triangle', .2, i * .09)),
+  error: () => { tono(200, .35, 'sawtooth', .15); tono(150, .4, 'sawtooth', .15, .15); },
+  tiempo: () => tono(300, .5, 'sawtooth', .12),
+  penal: () => tono(120, .2, 'square', .15),
+};
+
+// ---------- render ----------
+function resaltar(t) {
+  // lo que esté entre *asteriscos* sale en amarillo
+  return t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+          .replace(/\*(.+?)\*/g, '<span class="resalte">$1</span>');
+}
+let preguntaActual = -1;
+function render() {
+  const s = S;
+  $('#lobby').classList.toggle('ver', s.fase === 'espera');
+  $('#final').classList.toggle('ver', s.fase === 'final');
+  $('#error').textContent = s.error ? 'Error en preguntas.json: ' + s.error : '';
+  $('#url1').classList.toggle('on', s.conectados.j1 > 0);
+  $('#url2').classList.toggle('on', s.conectados.j2 > 0);
+
+  ['#jug1', '#jug2'].forEach((sel, p) => {
+    const el = $(sel);
+    el.querySelector('.pts').textContent = s.puntos[p];
+    el.classList.toggle('on', s.conectados['j' + (p + 1)] > 0);
+    el.classList.toggle('turno', s.turno === p);
+    el.classList.toggle('bloq', s.bloqueado[p]);
+  });
+  $('#contador').textContent = s.total && s.idx >= 0 ? `PREGUNTA ${Math.min(s.idx + 1, s.total)} / ${s.total}` : '';
+
+  if (s.pregunta) {
+    if (preguntaActual !== s.idx) {
+      preguntaActual = s.idx;
+      $('#pregunta').innerHTML = '<span>' + resaltar(s.pregunta.texto) + '</span>';
+      const img = $('#img');
+      const src = s.pregunta.imagen ? (/^https?:/.test(s.pregunta.imagen) ? s.pregunta.imagen : 'imagenes/' + s.pregunta.imagen) : '';
+      img.style.backgroundImage = src ? `url("${src}")` : '';
+      img.textContent = src ? '' : (s.pregunta.emoji || '❓');
+    }
+    opciones.forEach((el, i) => {
+      el.querySelector('.texto').textContent = s.pregunta.opciones[i];
+      el.classList.toggle('descartada', s.descartadas.includes(i) && s.correcta === null);
+      el.classList.toggle('correcta', s.correcta === i);
+      el.classList.toggle('mal', s.correcta !== null && s.elegida === i && s.elegida !== s.correcta);
+    });
+  }
+
+  if (s.fase === 'final') {
+    const [a, b] = s.puntos;
+    $('#ganador').textContent = a === b ? '¡EMPATE!' : `¡GANÓ JUGADOR ${a > b ? 1 : 2}!`;
+    $('#marcadorFinal').textContent = `J1 ${a}  —  J2 ${b}`;
+  }
+}
+
+let cartelT;
+function cartel(html, color, ms = 1600) {
+  const c = $('#cartel');
+  c.innerHTML = html; c.style.background = color || 'var(--tinta)';
+  c.classList.add('ver'); clearTimeout(cartelT);
+  if (ms) cartelT = setTimeout(() => c.classList.remove('ver'), ms);
+}
+
+function eventos(s) {
+  const nombre = p => `JUGADOR ${p + 1}`;
+  const col = p => p === 0 ? '#0aa6d6' : '#e08a00';
+  switch (s.evento) {
+    case 'pregunta': cartel('¡ATENTOS!', null, 1300); break;
+    case 'abierto': if (!s.bloqueado.some(Boolean)) sonidos.abierto(); break;
+    case 'buzz': sonidos.buzz(); cartel(`¡${nombre(s.turno)}!<small>elegí A, B o C</small>`, col(s.turno), 0); break;
+    case 'error': {
+      sonidos.error();
+      const p = s.bloqueado.indexOf(true);
+      cartel(`¡NO!<small>rebote para ${nombre(1 - p)}</small>`, '#c0263f', 1500); break;
+    }
+    case 'penal': sonidos.penal(); break;
+    case 'revelado': {
+      const r = s.resultado;
+      if (r.tipo === 'acierto') { sonidos.acierto(); cartel(`¡BIEN ${nombre(r.jugador)}!<small>+${r.pts} puntos</small>`, '#13a84d', 2500); }
+      else if (r.tipo === 'tiempo') { sonidos.tiempo(); cartel('¡TIEMPO!', '#c0263f', 2000); }
+      else { sonidos.error(); cartel('¡NADIE ACERTÓ!', '#c0263f', 2000); }
+      break;
+    }
+  }
+  const rebote = s.evento === 'abierto' && s.bloqueado.some(Boolean);
+  if (!rebote && s.fase !== 'respondiendo' && s.evento !== 'revelado' && s.evento !== 'error' && s.evento !== 'pregunta') {
+    $('#cartel').classList.remove('ver');
+  }
+}
+
+socket.on('estado', s => {
+  offset = s.ahora - Date.now();
+  S = s; render(); eventos(s);
+});
+
+// ---------- barra de tiempo ----------
+let ultimoSeg = null;
+function loop() {
+  requestAnimationFrame(loop);
+  if (!S) return;
+  const ahora = Date.now() + offset;
+  let restante;
+  if (S.fase === 'abierto') restante = Math.max(0, S.finTimer - ahora);
+  else if (S.fase === 'lectura') restante = S.tiempo;
+  else if (S.fase === 'respondiendo') restante = S.restante;
+  else if (S.fase === 'revelado') restante = S.resultado && S.resultado.tipo === 'tiempo' ? 0 : S.restante;
+  else restante = S.tiempo;
+  const frac = 1 - restante / S.tiempo;
+  const r = $('#relleno');
+  r.style.width = (frac * 100) + '%';
+  r.style.background = frac < .6 ? 'var(--verde)' : frac < .85 ? '#ffc21f' : 'var(--rojo)';
+  const seg = Math.ceil(restante / 1000);
+  $('#seg').textContent = S.fase === 'abierto' || S.fase === 'respondiendo' ? seg : '';
+  if (S.fase === 'abierto' && seg !== ultimoSeg && seg <= 3 && seg > 0) tono(1200, .05, 'sine', .1);
+  ultimoSeg = seg;
+  if (S.fase === 'respondiendo') {
+    const resp = Math.max(0, Math.ceil((S.finResp - ahora) / 1000));
+    const small = $('#cartel small');
+    if (small) small.textContent = `elegí A, B o C · ${resp}`;
+  }
+}
+loop();
+
+// ---------- entradas: teclado ----------
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA') return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); socket.emit('control', 'siguiente'); }
+  if (k === 'r') socket.emit('control', 'reiniciar');
+  if (k === 'q') socket.emit('buzz', 0);
+  if (k === 'p') socket.emit('buzz', 1);
+  if (['1', '2', '3'].includes(k) && S && S.turno !== null) socket.emit('responder', { p: S.turno, op: +k - 1 });
+});
+
+// ---------- entradas: MIDI (Web MIDI, Chrome/Edge en http://localhost) ----------
+// Cambiá estos números de nota según tu controlador. Mirá la consola (F12) para ver qué nota manda cada pad.
+const MAPA_MIDI = {
+  36: ['buzz', 0], 37: ['buzz', 1],                       // pulsadores
+  40: ['resp', 0], 41: ['resp', 1], 42: ['resp', 2],      // A B C (para quien tenga el turno)
+};
+if (navigator.requestMIDIAccess) {
+  navigator.requestMIDIAccess().then(acc => {
+    const enganchar = () => acc.inputs.forEach(inp => inp.onmidimessage = m => {
+      const [st, nota, vel] = m.data;
+      if ((st & 0xf0) !== 0x90 || vel === 0) return;    // solo note-on
+      console.log('MIDI nota', nota);
+      const acc2 = MAPA_MIDI[nota]; if (!acc2) return;
+      if (acc2[0] === 'buzz') socket.emit('buzz', acc2[1]);
+      if (acc2[0] === 'resp' && S && S.turno !== null) socket.emit('responder', { p: S.turno, op: acc2[1] });
+    });
+    enganchar(); acc.onstatechange = enganchar;
+  }).catch(() => console.log('MIDI no disponible'));
+}
+
+// ---------- lobby ----------
+fetch('/info').then(r => r.json()).then(({ ip, puerto }) => {
+  $('#url1 span').textContent = `http://${ip}:${puerto}/j1`;
+  $('#url2 span').textContent = `http://${ip}:${puerto}/j2`;
+});
+$('#empezar').onclick = () => { tono(1, .01, 'sine', 0); socket.emit('control', 'siguiente'); };
+$('#otra').onclick = () => socket.emit('control', 'reiniciar');
+$('#abrirCarga').onclick = () => $('#cargar').classList.toggle('ver');
+$('#guardar').onclick = async () => {
+  let datos;
+  try { datos = JSON.parse($('#json').value.replace(/^```(json)?|```$/gm, '').trim()); }
+  catch (e) { return $('#msgCarga').textContent = 'No es JSON válido: ' + e.message; }
+  const r = await fetch('/preguntas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
+  const j = await r.json();
+  $('#msgCarga').textContent = j.ok ? `✔ ${j.cantidad} preguntas cargadas` : '✖ ' + j.error;
+};
+</script>
+</body>
+</html>

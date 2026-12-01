@@ -1,0 +1,14 @@
+[
+  { "pregunta": "¿Qué *fuerza* mantiene a los planetas orbitando alrededor del Sol?", "opciones": ["La gravedad", "El magnetismo", "La fricción"], "correcta": 0, "imagen": "", "emoji": "🪐", "categoria": "Ciencia" },
+  { "pregunta": "¿Cuántas cuerdas tiene una *guitarra criolla*?", "opciones": ["Seis", "Cuatro", "Doce"], "correcta": 0, "imagen": "", "emoji": "🎸", "categoria": "Música" },
+  { "pregunta": "¿Cuál es el *río* que pasa por Buenos Aires?", "opciones": ["Río de la Plata", "Río Paraná", "Río Uruguay"], "correcta": 0, "imagen": "", "emoji": "🌊", "categoria": "Geografía" },
+  { "pregunta": "¿Cuál es el *planeta* más grande del sistema solar?", "opciones": ["Júpiter", "Saturno", "Neptuno"], "correcta": 0, "imagen": "", "emoji": "🔭", "categoria": "Ciencia" },
+  { "pregunta": "¿En qué país nació la *cumbia*?", "opciones": ["Colombia", "Argentina", "México"], "correcta": 0, "imagen": "", "emoji": "🥁", "categoria": "Música" },
+  { "pregunta": "¿Cuántos jugadores tiene un equipo de *fútbol* en cancha?", "opciones": ["Once", "Diez", "Nueve"], "correcta": 0, "imagen": "", "emoji": "⚽", "categoria": "Deportes" },
+  { "pregunta": "¿Qué *gas* absorben las plantas para hacer la fotosíntesis?", "opciones": ["Dióxido de carbono", "Oxígeno", "Nitrógeno"], "correcta": 0, "imagen": "", "emoji": "🌱", "categoria": "Ciencia" },
+  { "pregunta": "¿Cuál es la *capital* de Australia?", "opciones": ["Canberra", "Sídney", "Melbourne"], "correcta": 0, "imagen": "", "emoji": "🦘", "categoria": "Geografía" },
+  { "pregunta": "¿Cuántas *notas* tiene la escala musical occidental (sin repetir)?", "opciones": ["Siete", "Cinco", "Ocho"], "correcta": 0, "imagen": "", "emoji": "🎼", "categoria": "Música" },
+  { "pregunta": "¿Qué *animal* es el más rápido en tierra?", "opciones": ["El guepardo", "El león", "El caballo"], "correcta": 0, "imagen": "", "emoji": "🐆", "categoria": "Naturaleza" },
+  { "pregunta": "¿Cuál es el *océano* más grande del mundo?", "opciones": ["Pacífico", "Atlántico", "Índico"], "correcta": 0, "imagen": "", "emoji": "🌍", "categoria": "Geografía" },
+  { "pregunta": "¿Cuántos *segundos* tiene una hora?", "opciones": ["3600", "6000", "360"], "correcta": 0, "imagen": "", "emoji": "⏱️", "categoria": "General" }
+]
