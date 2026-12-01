@@ -1,0 +1,14 @@
+Generá 15 preguntas de trivia sobre [TEMA], dificultad [fácil / media / difícil], en español rioplatense.
+
+Reglas:
+- 3 opciones por pregunta, una sola correcta, opciones cortas (máximo 4 palabras).
+- Preguntas de máximo 12 palabras.
+- Marcá entre *asteriscos* la palabra clave de cada pregunta (una sola).
+- Poné la respuesta correcta siempre en la posición 0 (el juego mezcla las opciones solo).
+- Un emoji representativo por pregunta.
+- Verificá que cada dato sea correcto; si dudás, no incluyas esa pregunta.
+
+Devolvé SOLO un array JSON, sin texto antes ni después, con este formato exacto:
+[
+  { "pregunta": "¿Qué *fuerza* mantiene a los planetas orbitando alrededor del Sol?", "opciones": ["La gravedad", "El magnetismo", "La fricción"], "correcta": 0, "imagen": "", "emoji": "🪐", "categoria": "Ciencia" }
+]

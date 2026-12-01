@@ -1,0 +1,14 @@
+{
+  "name": "trivia-pulsador",
+  "version": "0.1.0",
+  "description": "Trivia para dos jugadores con pulsador (celulares por WiFi, teclado o MIDI)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.7.5"
+  }
+}
